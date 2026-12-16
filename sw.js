@@ -1,0 +1,5 @@
+const V='study-guide-9bff0dfe95',F=["./", "fonts.css", "manifest.webmanifest", "icon-180.png", "icon-192.png", "icon-512.png", "yatra-one-latin-400-normal.woff2", "yatra-one-devanagari-400-normal.woff2", "mukta-latin-400-normal.woff2", "mukta-devanagari-400-normal.woff2", "mukta-latin-600-normal.woff2", "mukta-devanagari-600-normal.woff2", "mukta-latin-700-normal.woff2", "mukta-devanagari-700-normal.woff2", "tiro-devanagari-hindi-latin-400-normal.woff2", "tiro-devanagari-hindi-devanagari-400-normal.woff2"];
+addEventListener('install',e=>{skipWaiting();e.waitUntil(caches.open(V).then(c=>c.addAll(F)))});
+addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith('study-guide-')&&x!=V).map(x=>caches.delete(x)))).then(()=>clients.claim())));
+addEventListener('fetch',e=>{if(e.request.method!='GET'||new URL(e.request.url).origin!=location.origin)return;
+ e.respondWith(e.request.mode=='navigate'?fetch(e.request).then(r=>{if(r.ok){const c=r.clone();caches.open(V).then(x=>x.put('./',c))}return r}).catch(()=>caches.match('./')):caches.match(e.request).then(r=>r||fetch(e.request)))});
