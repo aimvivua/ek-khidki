@@ -1,0 +1,28 @@
+name: Print the paper
+on:
+  schedule:
+    - cron: '23 */3 * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: paper
+  cancel-in-progress: true
+jobs:
+  print:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Gather the headlines
+        run: python3 tools/paper.py > /tmp/paper.json
+      - name: Publish to the paper branch
+        env:
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          mkdir /tmp/out && cd /tmp/out
+          git init -q -b paper
+          cp /tmp/paper.json .
+          git add paper.json
+          git -c user.name='hawker' -c user.email='hawker@users.noreply.github.com' commit -qm "Today's paper"
+          git push -qf "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git" paper
