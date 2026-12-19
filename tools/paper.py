@@ -4,61 +4,54 @@ import json, re, html, sys, time, datetime, email.utils, urllib.request
 import xml.etree.ElementTree as ET
 
 FEEDS = {
- 'india': [('https://www.thehindu.com/news/national/feeder/default.rss', 'The Hindu'),
-           ('https://indianexpress.com/section/india/feed/', 'Indian Express'),
-           ('https://feeds.feedburner.com/ndtvnews-india-news', 'NDTV'),
-           ('https://www.livemint.com/rss/news', 'Mint')],
- 'world': [('https://feeds.bbci.co.uk/news/world/rss.xml', 'BBC'),
-           ('https://www.aljazeera.com/xml/rss/all.xml', 'Al Jazeera'),
-           ('https://www.thehindu.com/news/international/feeder/default.rss', 'The Hindu'),
-           ('https://indianexpress.com/section/world/feed/', 'Indian Express')],
- 'politics': [('https://indianexpress.com/section/political-pulse/feed/', 'Indian Express'),
-              ('https://www.livemint.com/rss/politics', 'Mint'),
-              ('https://www.thehindu.com/news/national/feeder/default.rss?politics', 'The Hindu'),
-              ('https://www.business-standard.com/rss/politics-155.rss', 'Business Standard')],
+ 'politics': [('https://www.livemint.com/rss/politics', 'Mint'),
+              ('https://www.thehindu.com/news/national/feeder/default.rss', 'The Hindu'),
+              ('https://feeds.feedburner.com/ndtvnews-india-news', 'NDTV')],
  'economy': [('https://www.thehindu.com/business/Economy/feeder/default.rss', 'The Hindu'),
-             ('https://www.livemint.com/rss/economy', 'Mint'),
-             ('https://indianexpress.com/section/business/economy/feed/', 'Indian Express'),
-             ('https://www.business-standard.com/rss/economy-102.rss', 'Business Standard')],
- 'science': [('https://www.thehindu.com/sci-tech/science/feeder/default.rss', 'The Hindu'),
-             ('https://www.sciencedaily.com/rss/top/science.xml', 'ScienceDaily'),
-             ('https://www.nasa.gov/news-release/feed/', 'NASA'),
-             ('https://www.downtoearth.org.in/rss/science-technology', 'Down To Earth')],
- 'tech': [('https://www.thehindu.com/sci-tech/technology/feeder/default.rss', 'The Hindu'),
-          ('https://feeds.arstechnica.com/arstechnica/index', 'Ars Technica'),
-          ('https://www.theverge.com/rss/index.xml', 'The Verge'),
-          ('https://indianexpress.com/section/technology/feed/', 'Indian Express')],
+             ('https://www.livemint.com/rss/economy', 'Mint')],
  'medical': [('https://www.thehindu.com/sci-tech/health/feeder/default.rss', 'The Hindu'),
              ('https://www.who.int/rss-feeds/news-english.xml', 'WHO'),
              ('https://www.sciencedaily.com/rss/health_medicine.xml', 'ScienceDaily'),
-             ('https://medicalxpress.com/rss-feed/', 'Medical Xpress'),
-             ('https://indianexpress.com/section/lifestyle/health/feed/', 'Indian Express')],
+             ('https://medicalxpress.com/rss-feed/', 'Medical Xpress')],
+ 'science': [('https://www.thehindu.com/sci-tech/science/feeder/default.rss', 'The Hindu'),
+             ('https://www.sciencedaily.com/rss/top/science.xml', 'ScienceDaily'),
+             ('https://www.nasa.gov/news-release/feed/', 'NASA')],
+ 'tech': [('https://www.thehindu.com/sci-tech/technology/feeder/default.rss', 'The Hindu'),
+          ('https://feeds.arstechnica.com/arstechnica/index', 'Ars Technica'),
+          ('https://www.theverge.com/rss/index.xml', 'The Verge')],
  'sports': [('https://www.thehindu.com/sport/feeder/default.rss', 'The Hindu'),
-            ('https://feeds.bbci.co.uk/sport/rss.xml', 'BBC Sport'),
             ('https://www.espncricinfo.com/rss/content/story/feeds/0.xml', 'ESPNcricinfo'),
-            ('https://indianexpress.com/section/sports/feed/', 'Indian Express')],
+            ('https://feeds.bbci.co.uk/sport/rss.xml', 'BBC Sport')],
  'society': [('https://www.thehindu.com/sci-tech/energy-and-environment/feeder/default.rss', 'The Hindu'),
-             ('https://www.downtoearth.org.in/rss/environment', 'Down To Earth'),
              ('https://www.thehindu.com/society/feeder/default.rss', 'The Hindu'),
-             ('https://indianexpress.com/section/lifestyle/feed/', 'Indian Express')],
- 'hindi': [('https://feeds.bbci.co.uk/hindi/rss.xml', 'BBC Hindi'),
-           ('https://www.amarujala.com/rss/breaking-news.xml', 'Amar Ujala'),
-           ('https://navbharattimes.indiatimes.com/rssfeedsdefault.cms', 'Navbharat Times'),
-           ('https://www.livehindustan.com/rss/national', 'Hindustan')],
+             ('https://feeds.bbci.co.uk/news/science_and_environment/rss.xml', 'BBC')],
  'kanpur': [('https://www.amarujala.com/rss/kanpur.xml', 'Amar Ujala'),
-            ('https://www.amarujala.com/rss/uttar-pradesh/kanpur.xml', 'Amar Ujala'),
-            ('https://www.livehindustan.com/rss/uttar-pradesh/kanpur', 'Hindustan'),
             ('https://timesofindia.indiatimes.com/rssfeeds/-2128816762.cms', 'Times of India'),
             ('https://www.thehindu.com/news/national/other-states/feeder/default.rss', 'The Hindu')],
+ 'hindi': [('https://feeds.bbci.co.uk/hindi/rss.xml', 'BBC Hindi'),
+           ('https://www.amarujala.com/rss/breaking-news.xml', 'Amar Ujala'),
+           ('https://www.amarujala.com/rss/india-news.xml', 'Amar Ujala'),
+           ('https://feeds.feedburner.com/ndtvkhabar', 'NDTV India')],
+ 'world': [('https://feeds.bbci.co.uk/news/world/rss.xml', 'BBC'),
+           ('https://www.aljazeera.com/xml/rss/all.xml', 'Al Jazeera'),
+           ('https://www.thehindu.com/news/international/feeder/default.rss', 'The Hindu')],
+ 'india': [('https://www.thehindu.com/news/national/feeder/default.rss', 'The Hindu'),
+           ('https://feeds.feedburner.com/ndtvnews-india-news', 'NDTV'),
+           ('https://www.livemint.com/rss/news', 'Mint')],
 }
+POLITICS = re.compile(r'parliament|lok sabha|rajya sabha|election|poll|bjp|congress|\bparty\b|minister|chief minister|\bCM\b|opposition|government|cabinet|governor|assembly|\bMP\b|\bMLA\b|president|vote|bill\b', re.I)
 KANPUR = re.compile(r'kanpur|कानपुर|uttar pradesh|उत्तर प्रदेश|lucknow|लखनऊ|\bUP\b|यूपी', re.I)
 UA = 'Mozilla/5.0 (compatible; KhidkiPaper/1.0; +https://github.com)'
 NOW = time.time() * 1000
 
+CACHE = {}
 def fetch(u):
+    if u in CACHE:
+        return CACHE[u]
     req = urllib.request.Request(u, headers={'User-Agent': UA, 'Accept': 'application/rss+xml, application/atom+xml, application/xml, text/xml, */*'})
     with urllib.request.urlopen(req, timeout=25) as r:
-        return r.read()
+        CACHE[u] = r.read()
+        return CACHE[u]
 
 def clean(s, n=230):
     s = html.unescape(html.unescape(re.sub(r'<[^>]+>', ' ', s or '')))
@@ -99,7 +92,7 @@ def parse(raw):
     return out
 
 def main():
-    paper, ok = {}, {}
+    paper, ok, used = {}, {}, set()
     for sec, feeds in FEEDS.items():
         seen, rows = set(), []
         for url, src in feeds:
@@ -114,8 +107,11 @@ def main():
                 h = clean(title, 200)
                 if not h or not link:
                     continue
+                h = re.sub(r'^(Kanpur|UP|Lucknow) News:\s*', '', h)
                 key = re.sub(r'\W+', '', h.lower())[:60]
-                if key in seen:
+                if key in seen or key in used:
+                    continue
+                if sec == 'politics' and src != 'Mint' and not POLITICS.search(h):
                     continue
                 t = when(date)
                 if t and NOW - t > 4 * 864e5:
@@ -123,7 +119,8 @@ def main():
                 if sec == 'kanpur' and 'other-states' in url and not KANPUR.search(h + ' ' + (desc or '')):
                     continue
                 x = clean(desc)
-                if x and re.sub(r'\W+', '', x.lower()).startswith(key[:40]):
+                nx = re.sub(r'\W+', '', x.lower())
+                if x and (nx.startswith(key[:40]) or nx[:40] in key):
                     x = ''
                 seen.add(key)
                 rows.append({'h': h, 'x': x, 'u': link.strip(), 'src': src, 't': t})
@@ -133,6 +130,7 @@ def main():
         rows.sort(key=lambda r: -(r['t'] or 0))
         if rows:
             paper[sec] = rows[:10]
+            used.update(re.sub(r'\W+', '', r['h'].lower())[:60] for r in paper[sec])
     json.dump({'at': datetime.datetime.now(datetime.timezone.utc).isoformat(timespec='seconds'), 's': paper, 'feeds': ok}, sys.stdout, ensure_ascii=False)
     print(file=sys.stderr)
     for u, c in ok.items():
