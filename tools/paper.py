@@ -26,7 +26,6 @@ FEEDS = {
              ('https://www.thehindu.com/society/feeder/default.rss', 'The Hindu'),
              ('https://feeds.bbci.co.uk/news/science_and_environment/rss.xml', 'BBC')],
  'kanpur': [('https://www.amarujala.com/rss/kanpur.xml', 'Amar Ujala'),
-            ('https://timesofindia.indiatimes.com/rssfeeds/-2128816762.cms', 'Times of India'),
             ('https://www.thehindu.com/news/national/other-states/feeder/default.rss', 'The Hindu')],
  'hindi': [('https://feeds.bbci.co.uk/hindi/rss.xml', 'BBC Hindi'),
            ('https://www.amarujala.com/rss/breaking-news.xml', 'Amar Ujala'),
@@ -120,7 +119,7 @@ def main():
                     continue
                 x = clean(desc)
                 nx = re.sub(r'\W+', '', x.lower())
-                if x and (nx.startswith(key[:40]) or nx[:40] in key):
+                if x and (nx.startswith(key[:40]) or nx[:40] in key or key[:30] in nx):
                     x = ''
                 seen.add(key)
                 rows.append({'h': h, 'x': x, 'u': link.strip(), 'src': src, 't': t})
